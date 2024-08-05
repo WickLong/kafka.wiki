@@ -2,7 +2,8 @@
 链接：https://github.com/WickLong/zookeeper/wiki/zookeeper%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%EF%BC%88docker%E7%89%88%EF%BC%89
 
 ### 2，kafka镜像拉取
-docker pull wurstmeister/kafka
+docker pull confluentinc/cp-kafka:latest
+
 
 ### 3，创建kafka文件空间
 mkdir /usr/docker/kafka/config
@@ -35,22 +36,15 @@ zookeeper.session.timeout.ms=6000
 docker run -d \
   --name kafka \
   -p 9092:9092 \
-  -v /usr/docker/kafka/config/server.properties:/etc/kafka/server.properties \
-  -v /usr/docker/kafka/data:/var/lib/kafka/data \
-  -v /usr/docker/kafka/logs:/var/lib/kafka/logs \
   -v /usr/docker/kafka/config/kafka-jvm-options:/opt/kafka/config/kafka-jvm-options \
   -e KAFKA_HEAP_OPTS="$(cat /usr/docker/kafka/config/kafka-jvm-options | xargs)" \
-  wurstmeister/kafka
+  -e KAFKA_BROKER_ID=1 \
+  -e KAFKA_ZOOKEEPER_CONNECT=192.168.46.132:2181,192.168.46.133:2181,192.168.46.135:2181 \
+  -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://192.168.46.132:9092 \
+  -e KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092 \
+  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT \
+  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3 \
+  confluentinc/cp-kafka:latest
 
-docker run -d \
-  --name kafka1 \
-  -p 9092:9092 \
-  -v /usr/docker/kafka/config/server.properties:/etc/kafka/server.properties \
-  -v /usr/docker/kafka/data:/var/lib/kafka/data \
-  -v /usr/docker/kafka/logs:/var/lib/kafka/logs \
-  -v /usr/docker/kafka/config/kafka-jvm-options:/opt/kafka/config/kafka-jvm-options \
-  -e KAFKA_HEAP_OPTS="$(cat /usr/docker/kafka/config/kafka-jvm-options | xargs)" \
-  -e KAFKA_ZOOKEEPER_CONNECT="192.168.46.132:2181" \
-  wurstmeister/kafka
 
 
